@@ -109,7 +109,7 @@ This cleans every new or changed take and writes the MP3s. The chain is:
 3. trims silence at the start and end (keeps a short gap)
 4. gentle compression
 5. loudness normalised to −16 LUFS, so every ayah plays at the same volume
-6. mono 64 kbps MP3
+6. mono 56 kbps MP3, 44.1 kHz (same format as the existing Bangla audio in `public/audio/bt`)
 
 Useful options:
 

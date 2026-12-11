@@ -16,7 +16,7 @@
  *   --denoise=deepfilter  DeepFilterNet (better); needs the `deep-filter` binary on PATH
  *                         https://github.com/Rikorose/DeepFilterNet/releases
  *   --denoise=none        skip noise reduction
- *   --bitrate=64          MP3 bitrate in kbps (mono)
+ *   --bitrate=56          MP3 bitrate in kbps (mono, matches existing audio/bt)
  *   --jobs=4              files processed in parallel
  *
  * Chain: high-pass -> denoise -> trim silence at both ends -> gentle compression
@@ -39,7 +39,7 @@ const TRANSLATION = getArg('translation', 'munir');
 const SRC = path.join(process.cwd(), 'recordings', TRANSLATION);
 const DEST = path.join(process.cwd(), 'public', 'audio', `bn-${TRANSLATION}`);
 const DENOISE = getArg('denoise', 'afftdn');
-const BITRATE = Number(getArg('bitrate', 64));
+const BITRATE = Number(getArg('bitrate', 56));
 const JOBS = Number(getArg('jobs', Math.max(1, Math.min(4, os.cpus().length - 1))));
 const SURA = getArg('sura', null);
 const ONLY = getArg('only', null);
