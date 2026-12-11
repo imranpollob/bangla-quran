@@ -20,7 +20,8 @@
  *   --jobs=4              files processed in parallel
  *
  * Chain: high-pass -> denoise -> trim silence at both ends -> gentle compression
- *        -> loudness normalise to -16 LUFS (podcast level) -> mono MP3.
+ *        -> two-pass loudness normalise to -16 LUFS (podcast level) -> mono MP3.
+ * Takes that are silent are reported as failed; quiet takes are listed as warnings.
  */
 
 const fs = require('fs/promises');
@@ -52,7 +53,7 @@ function run(cmd, cmdArgs) {
     p.stderr.on('data', (d) => (err += d));
     p.on('error', reject);
     p.on('exit', (code) =>
-      code === 0 ? resolve() : reject(new Error(`${cmd} exited ${code}\n${err.slice(-800)}`))
+      code === 0 ? resolve(err) : reject(new Error(`${cmd} exited ${code}\n${err.slice(-800)}`))
     );
   });
 }
@@ -61,7 +62,10 @@ function run(cmd, cmdArgs) {
 const trim =
   'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.25:detection=peak';
 
-function filterChain(useAfftdn) {
+const LOUDNORM = 'I=-16:TP=-1.5:LRA=11';
+
+// Everything before loudness normalisation.
+function cleanupChain(useAfftdn) {
   return [
     'highpass=f=75',
     useAfftdn ? 'afftdn=nf=-30:tn=1' : null,
@@ -69,11 +73,16 @@ function filterChain(useAfftdn) {
     'areverse',
     trim,
     'areverse',
-    'acompressor=threshold=-20dB:ratio=3:attack=10:release=150:makeup=2',
-    'loudnorm=I=-16:TP=-1.5:LRA=11'
+    'acompressor=threshold=-20dB:ratio=3:attack=10:release=150:makeup=2'
   ]
     .filter(Boolean)
     .join(',');
+}
+
+async function peakDb(file) {
+  const log = await run('ffmpeg', ['-hide_banner', '-i', file, '-af', 'volumedetect', '-f', 'null', '-']);
+  const m = /max_volume:\s*(-?[\d.]+|-inf) dB/.exec(log);
+  return m ? Number(m[1] === '-inf' ? -Infinity : m[1]) : -Infinity;
 }
 
 async function deepFilter(input, tmpDir) {
@@ -88,27 +97,41 @@ async function deepFilter(input, tmpDir) {
   return path.join(outDir, produced[0]);
 }
 
+const warnings = [];
+
 async function processOne(name) {
   const input = path.join(SRC, name);
   const output = path.join(DEST, name.replace(/\.wav$/, '.mp3'));
+
+  const peak = await peakDb(input);
+  if (peak < -45) throw new Error(`take is nearly silent (peak ${peak.toFixed(1)} dB), re-record it`);
+  if (peak < -18) warnings.push(`${name}: recorded quietly (peak ${peak.toFixed(1)} dB), raise mic gain`);
+
   const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'rec-'));
   try {
     let source = input;
     if (DENOISE === 'deepfilter') source = await deepFilter(input, tmpDir);
+    const chain = cleanupChain(DENOISE === 'afftdn');
+
+    // Pass 1: measure loudness after cleanup.
+    const log = await run('ffmpeg', [
+      '-hide_banner', '-i', source,
+      '-af', `${chain},loudnorm=${LOUDNORM}:print_format=json`,
+      '-f', 'null', '-'
+    ]);
+    const json = log.slice(log.lastIndexOf('{'), log.lastIndexOf('}') + 1);
+    const m = JSON.parse(json);
+    if (!Number.isFinite(Number(m.input_i))) throw new Error('nothing left after trimming silence, re-record it');
+
+    // Pass 2: apply the measured correction (linear gain keeps the voice natural).
+    const measured =
+      `measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}` +
+      `:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`;
     await run('ffmpeg', [
-      '-y',
-      '-i',
-      source,
-      '-af',
-      filterChain(DENOISE === 'afftdn'),
-      '-ar',
-      '44100',
-      '-ac',
-      '1',
-      '-codec:a',
-      'libmp3lame',
-      '-b:a',
-      `${BITRATE}k`,
+      '-y', '-hide_banner', '-i', source,
+      '-af', `${chain},loudnorm=${LOUDNORM}:${measured}`,
+      '-ar', '44100', '-ac', '1',
+      '-codec:a', 'libmp3lame', '-b:a', `${BITRATE}k`,
       output
     ]);
   } finally {
@@ -170,6 +193,7 @@ async function main() {
   };
   await Promise.all(Array.from({ length: JOBS }, worker));
   console.log(`\nDone: ${done} processed, ${failed} failed.`);
+  if (warnings.length) console.log(`\nWarnings:\n  ${warnings.join('\n  ')}`);
   if (failed) process.exitCode = 1;
 }
 
