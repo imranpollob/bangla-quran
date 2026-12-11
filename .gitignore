@@ -20,3 +20,6 @@ yarn-error.log*
 pnpm-debug.log*
 dist
 
+
+# Raw voice recordings (WAV masters, backed up outside git)
+/recordings/

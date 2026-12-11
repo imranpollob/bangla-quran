@@ -81,16 +81,18 @@ Open **http://localhost:3000/record**.
 ## 4. Where the files go
 
 ```
-recordings/munir/{sura}-{ayah}.wav          raw take (lossless master), committed to git
-public/audio/bn-munir/{sura}-{ayah}.mp3     processed audio for the website
+recordings/munir/{sura}-{ayah}.wav          raw take (lossless master), NOT in git
+public/audio/bn-munir/{sura}-{ayah}.mp3     processed audio for the website, committed to git
 ```
 
 - Re-recording an ayah overwrites its earlier take. Only the latest take is kept.
-- Commit the raw takes regularly (for example after each surah), so git is your backup:
+- The raw WAVs are **not** in git. Back up `recordings/` yourself (external drive, Google Drive or iCloud). They are the only copy of your unprocessed voice.
+- Commit the processed MP3s after each surah:
 
   ```bash
-  git add recordings/munir
-  git commit -m "Record surah 2"
+  node scripts/process-recordings.js
+  git add public/audio/bn-munir
+  git commit -m "Add surah 2 audio"
   git push
   ```
 
