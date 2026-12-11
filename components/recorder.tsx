@@ -258,7 +258,6 @@ export default function Recorder({ suras }: { suras: SuraOption[] }) {
       const clipped = peakRef.current >= 0.99;
       setMessage(
         `Saved ${data.file} (${seconds.toFixed(1)} s)` +
-          (data.previousTake ? ` · old take kept as ${data.previousTake}` : '') +
           (clipped ? ' · ⚠ clipped, lower your mic gain and re-record' : '')
       );
       setStatus('idle');

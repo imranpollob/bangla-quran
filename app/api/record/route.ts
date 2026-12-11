@@ -7,7 +7,6 @@ import {
   readTranslation,
   recordingPath,
   recordingsDir,
-  takesDir,
   toInt
 } from '@/lib/record/server';
 
@@ -35,7 +34,7 @@ export async function GET(request: Request) {
   });
 }
 
-// POST multipart: sura, ayah, audio (WAV). An existing take is moved to takes/.
+// POST multipart: sura, ayah, audio (WAV). Re-recording overwrites the earlier take.
 export async function POST(request: Request) {
   if (!isDev) return notFound();
   const form = await request.formData();
@@ -46,21 +45,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'bad request' }, { status: 400 });
   }
 
-  await fs.mkdir(takesDir, { recursive: true });
+  await fs.mkdir(recordingsDir, { recursive: true });
   const target = recordingPath(sura, ayah);
-  let backedUp: string | null = null;
-  try {
-    await fs.access(target);
-    backedUp = path.join(takesDir, `${sura}-${ayah}.${Date.now()}.wav`);
-    await fs.rename(target, backedUp);
-  } catch {
-    // no earlier take
-  }
-
   await fs.writeFile(target, Buffer.from(await audio.arrayBuffer()));
   return NextResponse.json({
     ok: true,
-    file: path.relative(process.cwd(), target),
-    previousTake: backedUp ? path.relative(recordingsDir, backedUp) : null
+    file: path.relative(process.cwd(), target)
   });
 }

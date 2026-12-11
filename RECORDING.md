@@ -81,13 +81,18 @@ Open **http://localhost:3000/record**.
 ## 4. Where the files go
 
 ```
-recordings/munir/{sura}-{ayah}.wav          current take (lossless master)
-recordings/munir/takes/{sura}-{ayah}.*.wav  older takes, kept on every re-record
+recordings/munir/{sura}-{ayah}.wav          raw take (lossless master), committed to git
 public/audio/bn-munir/{sura}-{ayah}.mp3     processed audio for the website
 ```
 
-- `recordings/` is **not** committed to git. Back it up yourself (external drive or cloud storage). These masters are the only copy of your voice before processing.
-- To bring back an older take, copy it from `takes/` over the current `{sura}-{ayah}.wav`.
+- Re-recording an ayah overwrites its earlier take. Only the latest take is kept.
+- Commit the raw takes regularly (for example after each surah), so git is your backup:
+
+  ```bash
+  git add recordings/munir
+  git commit -m "Record surah 2"
+  git push
+  ```
 
 ---
 

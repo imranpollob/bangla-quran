@@ -20,5 +20,3 @@ yarn-error.log*
 pnpm-debug.log*
 dist
 
-# Raw voice recordings (local masters, not committed)
-/recordings/

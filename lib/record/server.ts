@@ -8,7 +8,6 @@ export const isDev = process.env.NODE_ENV === 'development';
 
 export const translationDir = path.join(process.cwd(), 'lib', 'data', 'translations', TRANSLATION_ID);
 export const recordingsDir = path.join(process.cwd(), 'recordings', TRANSLATION_ID);
-export const takesDir = path.join(recordingsDir, 'takes');
 
 export interface TranslationFile {
   surah_number: number;
