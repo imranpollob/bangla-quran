@@ -51,3 +51,7 @@ npm start
 ## License
 
 MIT License - see [LICENSE](LICENSE) file for details.
+
+## Recording Bangla audio
+
+See [RECORDING.md](RECORDING.md) for how to record and process the Hafiz Munir Uddin Ahmed translation audio.
