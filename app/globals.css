@@ -1692,3 +1692,25 @@ button {
     padding: 20px;
   }
 }
+
+/* Bangla translation selector */
+.translation-select select.toggle {
+  appearance: auto;
+  max-width: 220px;
+  font-family: inherit;
+}
+
+.bangla-note {
+  color: var(--muted);
+  font-size: var(--font-sm);
+  font-style: italic;
+}
+
+/* Word being read aloud (Bangla audio with word timings) */
+.bangla-text .word-active {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent-strong);
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+  transition: background-color 0.12s ease;
+}

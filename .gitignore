@@ -19,3 +19,7 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 dist
+
+# Local secrets and ElevenLabs raw downloads
+.env.local
+/generated/

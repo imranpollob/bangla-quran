@@ -1,16 +1,24 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import AyahAudioButton from '@/components/ayah-audio-button';
 import AyahTextSizeControls from '@/components/ayah-text-size-controls';
 import BookmarkButton from '@/components/bookmark-button';
 import TafsirButton from '@/components/tafsir-button';
 import TafsirModal from '@/components/tafsir-modal';
 import ThemeToggle from '@/components/theme-toggle';
+import TranslationSelect from '@/components/translation-select';
 import { suraList, type Mode, type SuraMeta } from '@/lib/data/suras';
 import type { Ayah } from '@/lib/data/types';
 import { toBnDigits } from '@/lib/format';
 import { saveLastRead } from '@/lib/last-read';
+import {
+  TRANSLATION_QUERY_KEY,
+  TRANSLATION_STORAGE_KEY,
+  isTranslationId,
+  type TranslationId,
+  type TranslationMap
+} from '@/lib/translations';
 
 interface Props {
   sura: SuraMeta;
@@ -39,6 +47,22 @@ function getRevelationLabel(revelationPlace?: SuraMeta['revelationPlace']) {
   return revelationPlace === 'makki' ? 'মাক্কী সূরা' : 'মাদানী সূরা';
 }
 
+/** Split the text into word spans when word timings exist, so one can be highlighted. */
+function renderBangla(
+  text: string,
+  words: Array<[number, number] | null> | undefined,
+  active: number | null
+) {
+  const tokens = text.trim().split(/\s+/);
+  if (!words || words.length !== tokens.length) return text;
+  return tokens.map((token, i) => (
+    <Fragment key={i}>
+      <span className={i === active ? 'word-active' : undefined}>{token}</span>
+      {i < tokens.length - 1 ? ' ' : ''}
+    </Fragment>
+  ));
+}
+
 export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
   const showArabic = mode !== 'bangla';
   const showBangla = mode !== 'arabic';
@@ -56,6 +80,9 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
   const [tafsirModal, setTafsirModal] = useState<{ ayahNumber: string; text: string } | null>(
     null
   );
+  const [translation, setTranslation] = useState<TranslationId>('default');
+  const [translationMap, setTranslationMap] = useState<TranslationMap | null>(null);
+  const [activeWord, setActiveWord] = useState<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const ayahRefs = useRef<(HTMLElement | null)[]>([]);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -86,6 +113,95 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
     return () => document.removeEventListener('pointerdown', handleOutsideClick);
   }, [menuOpen]);
 
+  // Pick up the reader's translation from ?tr= or their saved choice.
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get(TRANSLATION_QUERY_KEY);
+    let saved: string | null = null;
+    try {
+      saved = window.localStorage.getItem(TRANSLATION_STORAGE_KEY);
+    } catch {}
+    const initial = isTranslationId(fromUrl) ? fromUrl : isTranslationId(saved) ? saved : 'default';
+    setTranslation(initial);
+  }, []);
+
+  // Load the selected translation for this surah (a small pre-built JSON file).
+  useEffect(() => {
+    if (translation === 'default') {
+      setTranslationMap(null);
+      return;
+    }
+    let cancelled = false;
+    fetch(`/data/translations/${translation}/${sura.id}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: TranslationMap | null) => {
+        if (!cancelled) setTranslationMap(data);
+      })
+      .catch(() => {
+        if (!cancelled) setTranslationMap(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [translation, sura.id]);
+
+  const banglaFor = useCallback(
+    (
+      index: number
+    ): { text: string | null; audio?: string; note?: string; words?: Array<[number, number] | null> } => {
+      const ayah = ayahs[index];
+      if (!ayah) return { text: null };
+      if (translation !== 'default' && translationMap?.[ayah.number]) {
+        const t = translationMap[ayah.number];
+        return { text: t.bangla, audio: t.audio, note: t.note, words: t.words };
+      }
+      return { text: ayah.bangla, audio: ayah.audio.bn };
+    },
+    [ayahs, translation, translationMap]
+  );
+
+  const changeTranslation = useCallback((next: TranslationId) => {
+    setTranslation(next);
+    try {
+      window.localStorage.setItem(TRANSLATION_STORAGE_KEY, next);
+    } catch {}
+    const url = new URL(window.location.href);
+    if (next === 'default') url.searchParams.delete(TRANSLATION_QUERY_KEY);
+    else url.searchParams.set(TRANSLATION_QUERY_KEY, next);
+    window.history.replaceState(null, '', url.toString());
+    // stop Bangla audio from the previous translation
+    if (audioRef.current && !audioRef.current.paused) audioRef.current.pause();
+    setCurrentTrack((track) => (track?.lang === 'bn' ? null : track));
+  }, []);
+
+  // Highlight the word being read, using the word timings of the Bangla audio.
+  useEffect(() => {
+    setActiveWord(null);
+  }, [currentTrack]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !currentTrack || currentTrack.lang !== 'bn' || !isAudioPlaying) return;
+    const words = banglaFor(currentTrack.index).words;
+    if (!words) return;
+    let frame = 0;
+    const tick = () => {
+      const t = audio.currentTime;
+      let found: number | null = null;
+      for (let i = 0; i < words.length; i++) {
+        const w = words[i];
+        if (w && t >= w[0] - 0.05 && t < w[1] + 0.05) {
+          found = i;
+          break;
+        }
+      }
+      // keep the last word lit through the short gaps between words
+      if (found !== null) setActiveWord(found);
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [currentTrack, isAudioPlaying, banglaFor]);
+
   const scrollToAyah = useCallback((index: number) => {
     const node = ayahRefs.current[index];
     if (node) {
@@ -96,7 +212,7 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
   const startPlayback = useCallback(
     (index: number, lang: AudioLang) => {
       const audio = audioRef.current;
-      const src = ayahs[index]?.audio?.[lang];
+      const src = lang === 'bn' ? banglaFor(index).audio : ayahs[index]?.audio?.ar;
       if (!audio || !src) return;
 
       audio.src = src;
@@ -105,7 +221,7 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
       setCurrentTrack({ index, lang });
       scrollToAyah(index);
     },
-    [ayahs, scrollToAyah]
+    [ayahs, banglaFor, scrollToAyah]
   );
 
   const togglePlay = useCallback(
@@ -136,8 +252,7 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
       const currentAyah = ayahs[index];
       if (!currentAyah) return null;
 
-      const hasArabic = Boolean(currentAyah.audio.ar);
-      const hasBangla = Boolean(currentAyah.audio.bn);
+      const hasBangla = Boolean(banglaFor(index).audio);
 
       // In both mode, play Arabic then Bangla of the same ayah before moving on.
       if (mode === 'both' && lang === 'ar' && showBangla && hasBangla) {
@@ -149,7 +264,7 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
       if (!nextAyah) return null;
 
       const nextHasArabic = Boolean(nextAyah.audio.ar);
-      const nextHasBangla = Boolean(nextAyah.audio.bn);
+      const nextHasBangla = Boolean(banglaFor(nextIndex).audio);
 
       if (showArabic && nextHasArabic) {
         return { index: nextIndex, lang: 'ar' };
@@ -161,7 +276,7 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
 
       return null;
     },
-    [ayahs, mode, showArabic, showBangla]
+    [ayahs, banglaFor, mode, showArabic, showBangla]
   );
 
   useEffect(() => {
@@ -289,6 +404,7 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
             >
               বাংলা
             </a>
+            {showBangla && <TranslationSelect value={translation} onChange={changeTranslation} />}
             <ThemeToggle />
             <AyahTextSizeControls />
           </div>
@@ -321,6 +437,9 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
                 >
                   বাংলা
                 </a>
+                {showBangla && (
+                  <TranslationSelect value={translation} onChange={changeTranslation} />
+                )}
                 <div className="sura-menu-utilities">
                   <ThemeToggle />
                   <AyahTextSizeControls />
@@ -359,7 +478,8 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
               const anchor = `ayah-${ayah.number}`;
               const label = ayah.number === '0' ? 'বিসমিল্লাহ' : `আয়াত ${toBnDigits(ayah.number)}`;
               const isPlayingAyah = currentTrack?.index === index && isAudioPlaying;
-              const hasBanglaAudio = Boolean(ayah.audio.bn);
+              const bangla = banglaFor(index);
+              const hasBanglaAudio = Boolean(bangla.audio);
               const ayahNum = parseInt(ayah.number, 10);
 
               return (
@@ -413,7 +533,19 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
                           onToggle={() => togglePlay(index, 'bn')}
                         />
                       )}
-                      <div className="bangla-text">{ayah.bangla}</div>
+                      {bangla.text !== null ? (
+                        <div className="bangla-text">
+                          {renderBangla(
+                            bangla.text,
+                            bangla.words,
+                            currentTrack?.index === index && currentTrack?.lang === 'bn'
+                              ? activeWord
+                              : null
+                          )}
+                        </div>
+                      ) : (
+                        <div className="bangla-text bangla-note">{bangla.note}</div>
+                      )}
                     </div>
                   )}
                 </article>
