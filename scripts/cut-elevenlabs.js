@@ -46,6 +46,9 @@ const DISPLAY_DIR = path.join(ROOT, 'lib', 'data', 'translations', 'munir');
 const DEST = path.resolve(ROOT, arg('dest', path.join('public', 'audio', 'bn-munir')));
 const TIMINGS_DIR = path.join(DISPLAY_DIR, 'timings');
 const SR = 16000;
+// Silence added before each ayah (seconds) so playback never starts abruptly;
+// word timings are shifted by the same amount.
+const LEAD = 0.12;
 const pad = (n) => String(n).padStart(3, '0');
 
 function run(cmd, args) {
@@ -143,7 +146,7 @@ async function encode(input, start, end, output) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cut-'));
   try {
     const piece = path.join(tmp, 'piece.wav');
-    await run('ffmpeg', ['-y', '-i', input, '-ss', start.toFixed(3), '-to', end.toFixed(3), '-af', 'highpass=f=60', piece]);
+    await run('ffmpeg', ['-y', '-i', input, '-ss', start.toFixed(3), '-to', end.toFixed(3), '-af', `highpass=f=60,afade=t=in:d=0.01,adelay=${Math.round(LEAD * 1000)}:all=1,apad=pad_dur=0.15`, piece]);
     const LOUD = 'I=-16:TP=-1.5:LRA=11';
     const log = await run('ffmpeg', ['-i', piece, '-af', `loudnorm=${LOUD}:print_format=json`, '-f', 'null', '-']);
     const m = JSON.parse(log.slice(log.lastIndexOf('{'), log.lastIndexOf('}') + 1));
@@ -195,7 +198,7 @@ async function main() {
     const end = next ? quietest(pcm, last.end - 0.15, next.spoken[0].start) : Math.min(duration, last.end + 0.4);
     await encode(AUDIO, start, end, path.join(DEST, `${SURA}-${a.n}.mp3`));
 
-    const rel = a.spoken.map((x) => ({ text: x.text, start: Math.max(0, x.start - start), end: Math.max(0, x.end - start) }));
+    const rel = a.spoken.map((x) => ({ text: x.text, start: Math.max(0, x.start - start) + LEAD, end: Math.max(0, x.end - start) + LEAD }));
     const shown = display.get(a.n);
     timings[a.n] = shown ? alignDisplay(shown, rel) : [];
     const matched = timings[a.n].filter(Boolean).length;
