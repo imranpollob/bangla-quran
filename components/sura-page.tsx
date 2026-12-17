@@ -2,11 +2,18 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import AyahAudioButton from '@/components/ayah-audio-button';
-import AyahTextSizeControls from '@/components/ayah-text-size-controls';
 import BookmarkButton from '@/components/bookmark-button';
+import {
+  ControlGroup,
+  DisplayPopover,
+  DisplaySettings,
+  ModeSwitch,
+  PlayAllButton,
+  SavedAyahsLink,
+  type PlayAllState
+} from '@/components/reading-controls';
 import TafsirButton from '@/components/tafsir-button';
 import TafsirModal from '@/components/tafsir-modal';
-import ThemeToggle from '@/components/theme-toggle';
 import TranslationSelect from '@/components/translation-select';
 import { suraList, type Mode, type SuraMeta } from '@/lib/data/suras';
 import type { Ayah } from '@/lib/data/types';
@@ -312,6 +319,57 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
     };
   }, [currentTrack, getNextTrack, startPlayback]);
 
+  // The first ayah showing at least 60px below the sticky toolbar (a sliver of the previous one doesn't count): where mode switching and "play surah" start from.
+  const currentAyahIndex = useCallback(() => {
+    const barBottom = document.querySelector('.sura-sticky-nav')?.getBoundingClientRect().bottom ?? 0;
+    const index = ayahRefs.current.findIndex(
+      (node) => node !== null && node.getBoundingClientRect().bottom > barBottom + 60
+    );
+    return index >= 0 ? index : 0;
+  }, []);
+  const currentAyahNumber = useCallback(
+    () => ayahs[currentAyahIndex()]?.number ?? null,
+    [ayahs, currentAyahIndex]
+  );
+
+  // Ayah 0 (the Bismillah) reuses Al-Fatiha's recording, so it doesn't count as this surah having audio.
+  const hasBanglaAudio = ayahs.some((ayah, index) => ayah.number !== '0' && Boolean(banglaFor(index).audio));
+  const canPlayAll =
+    (showArabic && ayahs.some((ayah) => Boolean(ayah.audio.ar))) || (showBangla && hasBanglaAudio);
+  const playAllState: PlayAllState = currentTrack ? (isAudioPlaying ? 'playing' : 'paused') : 'idle';
+
+  // Play the surah from the ayah on screen; the 'ended' handler then moves ayah by ayah.
+  const handlePlayAll = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (currentTrack) {
+      if (audio.paused) {
+        if (audio.ended) audio.currentTime = 0;
+        audio.play().catch(() => { });
+      } else {
+        audio.pause();
+      }
+      return;
+    }
+    for (let index = currentAyahIndex(); index < ayahs.length; index++) {
+      if (showArabic && ayahs[index].audio.ar) return startPlayback(index, 'ar');
+      if (showBangla && banglaFor(index).audio) return startPlayback(index, 'bn');
+    }
+  }, [ayahs, banglaFor, currentAyahIndex, currentTrack, showArabic, showBangla, startPlayback]);
+
+  // Tell the reader when the chosen translation has no audio for this surah yet.
+  const translationNote =
+    showBangla &&
+    translation !== 'default' &&
+    translationMap &&
+    !hasBanglaAudio
+      ? 'এই সূরার অডিও এখনো তৈরি হয়নি'
+      : null;
+
+  const translationPicker = showBangla ? (
+    <TranslationSelect value={translation} onChange={changeTranslation} note={translationNote} />
+  ) : null;
+
   useEffect(() => {
     const saveCurrentAyah = (ayahNumber: string) => {
       if (!ayahNumber || ayahNumber === lastSavedAyahRef.current) return;
@@ -377,8 +435,9 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
     <>
       <div className="sura-sticky-nav">
         <div className="page-shell sura-nav-bar" ref={menuRef}>
-          <a href="/" className="mode-link" style={{ padding: '6px 10px' }}>
-            ← সব সূরা
+          <a href="/" className="mode-link back-link" aria-label="সব সূরা">
+            <span aria-hidden="true">←</span>
+            <span className="back-link-text">সব সূরা</span>
           </a>
           <div className="sura-nav-title">
             <a href={`${basePath}${modeSuffix}`} className="sura-title-link">
@@ -392,29 +451,19 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
             </p>
           </div>
           <div className="sura-toolbar">
-            <a className={`toggle ${mode === 'both' ? 'active' : ''}`} href={basePath}>
-              আরবি + বাংলা
-            </a>
-            <a
-              className={`toggle ${mode === 'arabic' ? 'active' : ''}`}
-              href={`${basePath}/arabic`}
-            >
-              আরবি
-            </a>
-            <a
-              className={`toggle ${mode === 'bangla' ? 'active' : ''}`}
-              href={`${basePath}/bangla`}
-            >
-              বাংলা
-            </a>
-            {showBangla && <TranslationSelect value={translation} onChange={changeTranslation} />}
-            <ThemeToggle />
-            <AyahTextSizeControls />
+            <ModeSwitch basePath={basePath} mode={mode} currentAyah={currentAyahNumber} />
+            {translationPicker && <div className="toolbar-translation">{translationPicker}</div>}
+            <PlayAllButton state={playAllState} disabled={!canPlayAll} onClick={handlePlayAll} />
+            <DisplayPopover translation={translationPicker} />
+            <SavedAyahsLink />
+          </div>
+          <div className="sura-nav-play-mobile">
+            <PlayAllButton state={playAllState} disabled={!canPlayAll} onClick={handlePlayAll} />
           </div>
           <button
             type="button"
             className="sura-menu-button"
-            aria-label="Toggle menu"
+            aria-label="মেনু"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}
           >
@@ -424,30 +473,12 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
           </button>
           {menuOpen && (
             <div className="sura-menu-panel">
-              <div className="sura-toolbar sura-toolbar-mobile">
-                <a className={`toggle ${mode === 'both' ? 'active' : ''}`} href={basePath}>
-                  আরবি + বাংলা
-                </a>
-                <a
-                  className={`toggle ${mode === 'arabic' ? 'active' : ''}`}
-                  href={`${basePath}/arabic`}
-                >
-                  আরবি
-                </a>
-                <a
-                  className={`toggle ${mode === 'bangla' ? 'active' : ''}`}
-                  href={`${basePath}/bangla`}
-                >
-                  বাংলা
-                </a>
-                {showBangla && (
-                  <TranslationSelect value={translation} onChange={changeTranslation} />
-                )}
-                <div className="sura-menu-utilities">
-                  <ThemeToggle />
-                  <AyahTextSizeControls />
-                </div>
-              </div>
+              <ControlGroup label="পড়ার ধরন">
+                <ModeSwitch basePath={basePath} mode={mode} currentAyah={currentAyahNumber} />
+              </ControlGroup>
+              {translationPicker}
+              <DisplaySettings />
+              <SavedAyahsLink withText />
             </div>
           )}
         </div>
