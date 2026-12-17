@@ -72,6 +72,9 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
   const suraIndex = suraList.findIndex((item) => item.id === sura.id);
   const previousSura = suraIndex > 0 ? suraList[suraIndex - 1] : null;
   const nextSura = suraIndex >= 0 && suraIndex < suraList.length - 1 ? suraList[suraIndex + 1] : null;
+  // Keep the reading mode (Arabic only / Bangla only / both) when moving between surahs.
+  const modeSuffix = mode === 'both' ? '' : `/${mode}`;
+  const suraHref = (target: SuraMeta) => `/sura/${target.id}/${target.slug}${modeSuffix}`;
   const [menuOpen, setMenuOpen] = useState(false);
   const [currentTrack, setCurrentTrack] = useState<{ index: number; lang: AudioLang } | null>(
     null
@@ -378,7 +381,7 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
             ← সব সূরা
           </a>
           <div className="sura-nav-title">
-            <a href={basePath} className="sura-title-link">
+            <a href={`${basePath}${modeSuffix}`} className="sura-title-link">
               {toBnDigits(sura.id)}. {sura.nameBn}
             </a>
             <p className="sura-meta" style={{ margin: 0 }}>
@@ -554,23 +557,36 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
           </div>
         </section>
 
-        <section className="related-links" aria-labelledby="related-guides-title">
-          <h2 id="related-guides-title" className="related-links-title">
-            সূরা সম্পর্কিত গাইড
-          </h2>
-          <div className="related-links-grid">
-            {previousSura && (
-              <a className="related-link-card" href={`/sura/${previousSura.id}/${previousSura.slug}`}>
-                আগের সূরা: {toBnDigits(previousSura.id)}. {previousSura.nameBn}
-              </a>
-            )}
-            {nextSura && (
-              <a className="related-link-card" href={`/sura/${nextSura.id}/${nextSura.slug}`}>
-                পরের সূরা: {toBnDigits(nextSura.id)}. {nextSura.nameBn}
-              </a>
-            )}
-          </div>
-        </section>
+        <nav className="sura-pager" aria-label="সূরা নেভিগেশন">
+          {previousSura ? (
+            <a className="sura-pager-link prev" href={suraHref(previousSura)} rel="prev">
+              <svg className="sura-pager-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+              <span className="sura-pager-text">
+                <span className="sura-pager-label">আগের সূরা</span>
+                <span className="sura-pager-name">
+                  {toBnDigits(previousSura.id)}. {previousSura.nameBn}
+                </span>
+              </span>
+            </a>
+          ) : (
+            <span />
+          )}
+          {nextSura && (
+            <a className="sura-pager-link next" href={suraHref(nextSura)} rel="next">
+              <span className="sura-pager-text">
+                <span className="sura-pager-label">পরের সূরা</span>
+                <span className="sura-pager-name">
+                  {toBnDigits(nextSura.id)}. {nextSura.nameBn}
+                </span>
+              </span>
+              <svg className="sura-pager-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </a>
+          )}
+        </nav>
       </main>
       <audio ref={audioRef} preload="none" />
       <TafsirModal

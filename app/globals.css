@@ -1714,3 +1714,75 @@ button {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
   transition: background-color 0.12s ease;
 }
+
+/* Previous / next surah navigation */
+.sura-pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.sura-pager-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 1 auto;
+  max-width: 48%;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.sura-pager-link:hover,
+.sura-pager-link:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.sura-pager-link.prev:hover {
+  transform: translateX(-2px);
+}
+
+.sura-pager-link.next {
+  margin-left: auto;
+  text-align: right;
+}
+
+.sura-pager-link.next:hover {
+  transform: translateX(2px);
+}
+
+.sura-pager-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sura-pager-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sura-pager-label {
+  font-size: var(--font-sm);
+  color: var(--muted);
+}
+
+.sura-pager-name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
