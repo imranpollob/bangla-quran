@@ -46,61 +46,13 @@ export function ModeSwitch({
   );
 }
 
-export type PlayAllState = 'idle' | 'playing' | 'paused';
-
-/** Play the whole surah from the ayah on screen; pause / resume while it plays. */
-export function PlayAllButton({
-  state,
-  disabled,
-  onClick
-}: {
-  state: PlayAllState;
-  disabled?: boolean;
-  onClick: () => void;
-}) {
-  const label = state === 'playing' ? 'বিরতি' : state === 'paused' ? 'চালিয়ে যান' : 'সূরা শুনুন';
-  return (
-    <button
-      type="button"
-      className={`toggle play-all ${state === 'playing' ? 'active' : ''}`}
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={disabled ? 'এই সূরার অডিও নেই' : label}
-      title={disabled ? 'এই সূরার অডিও নেই' : label}
-    >
-      {state === 'playing' ? (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M8 5h3v14H8zM13 5h3v14h-3z" />
-        </svg>
-      ) : (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M8 5v14l11-7z" />
-        </svg>
-      )}
-      <span className="play-all-text">{label}</span>
-    </button>
-  );
-}
-
-const BookmarkIcon = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-    <path d="M6 4h12v17l-6-4-6 4z" />
+/** Settings gear, used for the settings button on every screen size. */
+export const GearIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="3" />
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
   </svg>
 );
-
-export function SavedAyahsLink({ withText = false }: { withText?: boolean }) {
-  return (
-    <a
-      href="/saved-ayahs"
-      className={`toggle saved-link ${withText ? 'saved-link-wide' : ''}`}
-      aria-label="সংরক্ষিত আয়াত"
-      title="সংরক্ষিত আয়াত"
-    >
-      <BookmarkIcon />
-      {withText && <span>সংরক্ষিত আয়াত</span>}
-    </a>
-  );
-}
 
 /** One labelled group inside a settings panel. */
 export function ControlGroup({
@@ -135,7 +87,7 @@ export function DisplaySettings() {
 }
 
 /**
- * The "Aa" button and its panel. On narrower desktops the translation choice
+ * The settings (gear) button and its panel. On narrower desktops the translation choice
  * moves in here (passed as `translation`) so the bar stays on one row.
  */
 export function DisplayPopover({ translation }: { translation?: ReactNode }) {
@@ -163,13 +115,13 @@ export function DisplayPopover({ translation }: { translation?: ReactNode }) {
       <button
         type="button"
         className={`toggle display-button ${open ? 'active' : ''}`}
-        aria-label="পড়ার সেটিংস"
-        title="পড়ার সেটিংস"
+        aria-label="সেটিংস"
+        title="সেটিংস: থিম ও লেখার আকার"
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen((value) => !value)}
       >
-        Aa
+        <GearIcon />
       </button>
       {open && (
         <div className="display-panel" role="dialog" aria-label="পড়ার সেটিংস">

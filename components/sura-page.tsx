@@ -7,11 +7,10 @@ import {
   ControlGroup,
   DisplayPopover,
   DisplaySettings,
-  ModeSwitch,
-  PlayAllButton,
-  SavedAyahsLink,
-  type PlayAllState
+  GearIcon,
+  ModeSwitch
 } from '@/components/reading-controls';
+import SuraSidebar from '@/components/sura-sidebar';
 import TafsirButton from '@/components/tafsir-button';
 import TafsirModal from '@/components/tafsir-modal';
 import TranslationSelect from '@/components/translation-select';
@@ -83,6 +82,8 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
   const modeSuffix = mode === 'both' ? '' : `/${mode}`;
   const suraHref = (target: SuraMeta) => `/sura/${target.id}/${target.slug}${modeSuffix}`;
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const closeSidebar = useCallback(() => setSidebarOpen(false), []);
   const [currentTrack, setCurrentTrack] = useState<{ index: number; lang: AudioLang } | null>(
     null
   );
@@ -334,41 +335,29 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
 
   // Ayah 0 (the Bismillah) reuses Al-Fatiha's recording, so it doesn't count as this surah having audio.
   const hasBanglaAudio = ayahs.some((ayah, index) => ayah.number !== '0' && Boolean(banglaFor(index).audio));
-  const canPlayAll =
-    (showArabic && ayahs.some((ayah) => Boolean(ayah.audio.ar))) || (showBangla && hasBanglaAudio);
-  const playAllState: PlayAllState = currentTrack ? (isAudioPlaying ? 'playing' : 'paused') : 'idle';
-
-  // Play the surah from the ayah on screen; the 'ended' handler then moves ayah by ayah.
-  const handlePlayAll = useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (currentTrack) {
-      if (audio.paused) {
-        if (audio.ended) audio.currentTime = 0;
-        audio.play().catch(() => { });
-      } else {
-        audio.pause();
-      }
-      return;
-    }
-    for (let index = currentAyahIndex(); index < ayahs.length; index++) {
-      if (showArabic && ayahs[index].audio.ar) return startPlayback(index, 'ar');
-      if (showBangla && banglaFor(index).audio) return startPlayback(index, 'bn');
-    }
-  }, [ayahs, banglaFor, currentAyahIndex, currentTrack, showArabic, showBangla, startPlayback]);
-
-  // Tell the reader when the chosen translation has no audio for this surah yet.
-  const translationNote =
-    showBangla &&
-    translation !== 'default' &&
-    translationMap &&
-    !hasBanglaAudio
-      ? 'এই সূরার অডিও এখনো তৈরি হয়নি'
-      : null;
 
   const translationPicker = showBangla ? (
-    <TranslationSelect value={translation} onChange={changeTranslation} note={translationNote} />
+    <TranslationSelect value={translation} onChange={changeTranslation} />
   ) : null;
+  const translationList = showBangla ? (
+    <TranslationSelect
+      variant="list"
+      value={translation}
+      onChange={changeTranslation}
+    />
+  ) : null;
+
+  // The sidebar sticks just under the toolbar, whose height changes with the screen width.
+  useEffect(() => {
+    const bar = document.querySelector<HTMLElement>('.sura-sticky-nav');
+    if (!bar) return;
+    const update = () =>
+      document.documentElement.style.setProperty('--sura-nav-h', `${bar.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const saveCurrentAyah = (ayahNumber: string) => {
@@ -435,10 +424,18 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
     <>
       <div className="sura-sticky-nav">
         <div className="page-shell sura-nav-bar" ref={menuRef}>
-          <a href="/" className="mode-link back-link" aria-label="সব সূরা">
-            <span aria-hidden="true">←</span>
-            <span className="back-link-text">সব সূরা</span>
-          </a>
+          <button
+            type="button"
+            className="toggle sura-list-button"
+            aria-label="সূরা তালিকা"
+            title="সূরা তালিকা"
+            aria-expanded={sidebarOpen}
+            onClick={() => setSidebarOpen((isOpen) => !isOpen)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M4 6h16M4 12h16M4 18h10" />
+            </svg>
+          </button>
           <div className="sura-nav-title">
             <a href={`${basePath}${modeSuffix}`} className="sura-title-link">
               {toBnDigits(sura.id)}. {sura.nameBn}
@@ -450,40 +447,45 @@ export default function SuraPage({ sura, ayahs, tafsirs, mode, slug }: Props) {
               {toBnDigits(sura.ayahCount)} আয়াত
             </p>
           </div>
+          <a href="/" className="toggle home-button" aria-label="হোম" title="হোম">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 10.5 12 3l9 7.5" />
+              <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+            </svg>
+          </a>
           <div className="sura-toolbar">
             <ModeSwitch basePath={basePath} mode={mode} currentAyah={currentAyahNumber} />
             {translationPicker && <div className="toolbar-translation">{translationPicker}</div>}
-            <PlayAllButton state={playAllState} disabled={!canPlayAll} onClick={handlePlayAll} />
-            <DisplayPopover translation={translationPicker} />
-            <SavedAyahsLink />
-          </div>
-          <div className="sura-nav-play-mobile">
-            <PlayAllButton state={playAllState} disabled={!canPlayAll} onClick={handlePlayAll} />
+            <DisplayPopover translation={translationList} />
           </div>
           <button
             type="button"
             className="sura-menu-button"
-            aria-label="মেনু"
+            aria-label="সেটিংস"
+            title="সেটিংস"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}
           >
-            <span />
-            <span />
-            <span />
+            <GearIcon />
           </button>
           {menuOpen && (
             <div className="sura-menu-panel">
               <ControlGroup label="পড়ার ধরন">
                 <ModeSwitch basePath={basePath} mode={mode} currentAyah={currentAyahNumber} />
               </ControlGroup>
-              {translationPicker}
+              {translationList}
               <DisplaySettings />
-              <SavedAyahsLink withText />
             </div>
           )}
         </div>
       </div>
 
+      <SuraSidebar
+          currentId={sura.id}
+          modeSuffix={modeSuffix}
+          open={sidebarOpen}
+          onClose={closeSidebar}
+        />
       <main className="page-shell">
         <div className="sura-hero sura-hero-content">
           <div className="sura-heading-block">
