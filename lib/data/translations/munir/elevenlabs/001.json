@@ -1,0 +1,37 @@
+{
+  "surah_number": 1,
+  "surah_name": "সূরা আল ফাতেহা",
+  "revelation_place": "মক্কায় অবতীর্ণ",
+  "total_ayah": 7,
+  "total_ruku": 1,
+  "ayahs": [
+    {
+      "ayah_number": 1,
+      "bangla": "[reverent, calm] রহমান রহীম আল্লাহ তায়ালার নামে"
+    },
+    {
+      "ayah_number": 2,
+      "bangla": "[heartfelt, grateful] সমস্ত প্রশংসা আল্লাহ তায়ালার জন্যে [pause] [awe] তিনি সৃষ্টিকুলের মালিক,"
+    },
+    {
+      "ayah_number": 3,
+      "bangla": "[tender, warm] তিনি পরম দয়ালু, অতি মেহেরবান,"
+    },
+    {
+      "ayah_number": 4,
+      "bangla": "[solemn, deep awe] তিনি বিচার দিনের মালিক।"
+    },
+    {
+      "ayah_number": 5,
+      "bangla": "[humble, earnest] হে প্রভু, আমরা তোমারই বন্দেগী করি [pause] এবং তোমার কাছেই আমরা সাহায্য চাই।"
+    },
+    {
+      "ayah_number": 6,
+      "bangla": "[pleading, sincere] তুমি আমাদের সরল ও অবিচল পথটি দেখিয়ে দাও"
+    },
+    {
+      "ayah_number": 7,
+      "bangla": "[hopeful, gentle] তাদের পথ [pause] যাদের ওপর তুমি অনুগ্রহ করেছো, [pause] [grave] তাদের পথ নয় [pause] যাদের ওপর অভিশাপ দেয়া হয়েছে এবং তাদের পথও নয় [sorrowful, softly] যারা পথভ্রষ্ট হয়ে গেছে।"
+    }
+  ]
+}

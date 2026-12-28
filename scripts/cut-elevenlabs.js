@@ -16,7 +16,8 @@
  *
  * Each ayah is cut at the quietest point between the last word of one ayah and the
  * first word of the next. No silence is trimmed afterwards, so the word times stay exact.
- * Needs ffmpeg and Node 18+. Reads ELEVENLABS_TEXT_DIR from .env.local like the generator.
+ * Needs ffmpeg and Node 18+. Reads the speech text from
+ * lib/data/translations/munir/elevenlabs/ like the generator.
  */
 
 const fs = require('fs');
@@ -41,7 +42,7 @@ const WORDS = arg('words');
 const TEXT_DIR =
   arg('text-dir', null) ||
   process.env.ELEVENLABS_TEXT_DIR ||
-  path.join(ROOT, '..', 'quran-text-audio-image-verse-by-verse', 'text', 'bangla-translation', 'Hafiz Munir Uddin Ahmed', 'elevenlabs');
+  path.join(ROOT, 'lib', 'data', 'translations', 'munir', 'elevenlabs');
 const DISPLAY_DIR = path.join(ROOT, 'lib', 'data', 'translations', 'munir');
 const DEST = path.resolve(ROOT, arg('dest', path.join('public', 'audio', 'bn-munir')));
 const TIMINGS_DIR = path.join(DISPLAY_DIR, 'timings');
