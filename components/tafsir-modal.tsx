@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { toBnDigits } from "@/lib/format";
 
 interface TafsirModalProps {
@@ -9,6 +9,8 @@ interface TafsirModalProps {
   suraName: string;
   ayahNumber: string;
   tafsirText: string;
+  /** Shown above the tafsir, e.g. the neighbouring ayahs. */
+  intro?: ReactNode;
 }
 
 export default function TafsirModal({
@@ -17,6 +19,7 @@ export default function TafsirModal({
   suraName,
   ayahNumber,
   tafsirText,
+  intro,
 }: TafsirModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
 
@@ -63,10 +66,10 @@ export default function TafsirModal({
             ✕
           </button>
         </div>
-        <div
-          className="tafsir-modal-content"
-          dangerouslySetInnerHTML={{ __html: tafsirText }}
-        />
+        <div className="tafsir-modal-content">
+          {intro}
+          <div dangerouslySetInnerHTML={{ __html: tafsirText }} />
+        </div>
       </div>
     </div>
   );

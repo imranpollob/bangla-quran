@@ -10,6 +10,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly' as const,
       priority: 1,
       lastModified: now
+    },
+    {
+      url: `${siteUrl}/quotes`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+      lastModified: now
     }
   ];
 

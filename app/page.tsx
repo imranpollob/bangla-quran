@@ -130,6 +130,12 @@ export default function Page() {
                 <p className="hero-card-sub">{toBnDigits(114)} সূরা</p>
               </a>
 
+              <a href="/quotes" className="home-hero-card hero-card-small">
+                <div className="hero-icon">✨</div>
+                <h3 className="hero-card-title">কোরআনের বাণী</h3>
+                <p className="hero-card-sub">পড়ুন ও শেয়ার করুন</p>
+              </a>
+
               <a href="/saved-ayahs" className="home-hero-card hero-card-small">
                 <div className="hero-icon">🔖</div>
                 <h3 className="hero-card-title">সংরক্ষিত আয়াত</h3>

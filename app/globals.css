@@ -445,8 +445,9 @@ button {
 /* Hero actions row - horizontal quick links */
 .hero-actions-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
-  max-width: 900px;
+  max-width: 980px;
   margin: 0 auto;
   align-items: stretch;
   justify-content: center;
@@ -460,7 +461,7 @@ button {
   cursor: pointer;
   text-align: center;
   padding: 1rem;
-  min-width: 220px;
+  min-width: 200px;
   border: 1px solid var(--border);
   background: var(--card);
   border-radius: 12px;
@@ -2362,4 +2363,136 @@ button {
   .site-nav .site-nav-link[aria-label] {
     width: 100%;
   }
+}
+
+/* ============================================
+   Quran Quotes
+   ============================================ */
+
+.quote-page {
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.quote-main {
+  /* Leaves room for the buttons, so they stay on screen under the card. */
+  width: min(100%, 440px, max(260px, calc((100vh - 390px) * 0.8)));
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.quote-title {
+  margin: 0;
+  text-align: center;
+  font-size: var(--font-lg);
+  font-weight: normal;
+  color: var(--muted);
+}
+
+.quote-card {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.quote-card canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.quote-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.quote-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.quote-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--audio-btn-text);
+  font-size: var(--font-sm);
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.quote-action:hover {
+  background: var(--audio-btn-bg);
+  color: var(--audio-btn-text);
+}
+
+.quote-action:disabled,
+.quote-action[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.quote-another {
+  min-height: 56px;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--audio-btn-play-bg);
+  color: var(--audio-btn-play-text);
+  font-size: var(--font-md);
+  cursor: pointer;
+}
+
+.quote-another:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.quote-action:focus-visible,
+.quote-another:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.quote-message {
+  margin: 0;
+  min-height: 1.6em;
+  text-align: center;
+  font-size: var(--font-sm);
+  color: var(--muted);
+}
+
+.quote-context {
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--audio-btn-bg);
+}
+
+.quote-context p {
+  margin: 0 0 6px;
+}
+
+.quote-context p:last-child {
+  margin-bottom: 0;
+}
+
+.quote-context-near {
+  color: var(--muted);
 }

@@ -22,6 +22,7 @@ const HomeIcon = () => (
 
 const navItems: { href: string; label: ReactNode; ariaLabel?: string }[] = [
   { href: '/', label: <HomeIcon />, ariaLabel: 'হোম' },
+  { href: '/quotes', label: 'কোরআনের বাণী' },
   { href: '/saved-ayahs', label: 'সংরক্ষিত আয়াত' }
 ];
 
