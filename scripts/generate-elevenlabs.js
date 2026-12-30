@@ -9,7 +9,8 @@
  * Setup: create .env.local in the repo root (it is git-ignored):
  *   ELEVENLABS_API_KEY=...
  *   ELEVENLABS_VOICE_ID=8ZamdkVwACT3PpoOpHL9
- *   ELEVENLABS_TEXT_DIR=/Users/you/Coding/quran-text-audio-image-verse-by-verse/text/bangla-translation/Hafiz Munir Uddin Ahmed/elevenlabs
+ * The text is read from lib/data/translations/munir/elevenlabs/ (override with
+ * --text-dir=DIR or ELEVENLABS_TEXT_DIR).
  * Needs Node 18+ and ffmpeg (brew install ffmpeg).
  *
  * Usage:
@@ -72,15 +73,7 @@ const MODE = arg('mode', 'stitch');
 const TEXT_DIR =
   arg('text-dir', null) ||
   process.env.ELEVENLABS_TEXT_DIR ||
-  path.join(
-    ROOT,
-    '..',
-    'quran-text-audio-image-verse-by-verse',
-    'text',
-    'bangla-translation',
-    'Hafiz Munir Uddin Ahmed',
-    'elevenlabs'
-  );
+  path.join(ROOT, 'lib', 'data', 'translations', 'munir', 'elevenlabs');
 const DEST = path.resolve(ROOT, arg('dest', path.join('public', 'audio', 'bn-munir')));
 const RAW_DIR = path.join(ROOT, 'generated', 'elevenlabs', MODE);
 const MANIFEST = path.join(ROOT, 'generated', 'elevenlabs', 'manifest.json');
@@ -118,7 +111,7 @@ function run(cmd, cmdArgs, timeoutMs = 120000) {
 
 function readSura(sura) {
   const file = path.join(TEXT_DIR, `${String(sura).padStart(3, '0')}.json`);
-  if (!fs.existsSync(file)) throw new Error(`Speech text not found: ${file}\nSet ELEVENLABS_TEXT_DIR in .env.local`);
+  if (!fs.existsSync(file)) throw new Error(`Speech text not found: ${file}\nCheck --text-dir / ELEVENLABS_TEXT_DIR`);
   return JSON.parse(fs.readFileSync(file, 'utf8')).ayahs.map((a) => ({ n: a.ayah_number, text: a.bangla.trim() }));
 }
 

@@ -20,10 +20,7 @@ import sys
 import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_TEXT_DIR = os.path.join(
-    ROOT, "..", "quran-text-audio-image-verse-by-verse", "text", "bangla-translation",
-    "Hafiz Munir Uddin Ahmed", "elevenlabs",
-)
+DEFAULT_TEXT_DIR = os.path.join(ROOT, "lib", "data", "translations", "munir", "elevenlabs")
 
 
 def letters(s):
