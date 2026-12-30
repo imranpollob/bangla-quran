@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { toBnDigits } from '@/lib/format';
+import { searchSuras } from '@/lib/search-suras';
 import type { SuraMeta } from '@/lib/data/suras';
 
 interface Props {
@@ -11,17 +12,7 @@ interface Props {
 export default function HomeSearch({ suras }: Props) {
   const [query, setQuery] = useState('');
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return suras;
-    return suras.filter((s) => {
-      return (
-        s.nameBn.toLowerCase().includes(q) ||
-        s.slug.toLowerCase().includes(q) ||
-        s.keywords.some((k) => k.toLowerCase().includes(q))
-      );
-    });
-  }, [query, suras]);
+  const filtered = useMemo(() => searchSuras(suras, query), [query, suras]);
 
   return (
     <section id="sura-list" className="home-sura-section">
@@ -35,13 +26,15 @@ export default function HomeSearch({ suras }: Props) {
         <input
           id="sura-search"
           className="home-search-input"
-          placeholder="সূরা খুঁজুন - যেমনঃ ইয়াসিন / yasin"
+          placeholder="নাম বা নম্বর লিখুন - যেমনঃ ইয়াসিন / yasin / ৩৬"
           aria-label="সূরা খুঁজুন"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
         <div className="home-search-hint">
-          {toBnDigits(filtered.length)} টি সূরা পাওয়া গেছে
+          {filtered.length > 0
+            ? `${toBnDigits(filtered.length)} টি সূরা পাওয়া গেছে`
+            : 'কোনো সূরা পাওয়া যায়নি'}
         </div>
       </div>
       <div className="sura-grid home-grid">

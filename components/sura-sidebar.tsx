@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { suraList } from '@/lib/data/suras';
 import { toBnDigits } from '@/lib/format';
+import { searchSuras } from '@/lib/search-suras';
 
 interface Props {
   currentId: number;
@@ -13,28 +14,11 @@ interface Props {
   onClose: () => void;
 }
 
-const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
-const toLatinDigits = (text: string) =>
-  text.replace(/[০-৯]/g, (digit) => String(BN_DIGITS.indexOf(digit)));
-
 export default function SuraSidebar({ currentId, modeSuffix, open, onClose }: Props) {
   const [query, setQuery] = useState('');
   const listRef = useRef<HTMLUListElement | null>(null);
 
-  const suras = useMemo(() => {
-    const raw = query.trim();
-    if (!raw) return suraList;
-    const q = toLatinDigits(raw).toLowerCase();
-    return suraList.filter(
-      (sura) =>
-        String(sura.id) === q ||
-        (/^\d+$/.test(q) && String(sura.id).startsWith(q)) ||
-        sura.nameBn.includes(raw) ||
-        sura.nameAr.includes(raw) ||
-        sura.slug.includes(q) ||
-        sura.keywords.some((keyword) => keyword.toLowerCase().includes(q))
-    );
-  }, [query]);
+  const suras = useMemo(() => searchSuras(suraList, query), [query]);
 
   // Scroll the list (not the page) so the current surah sits in the middle.
   useEffect(() => {
