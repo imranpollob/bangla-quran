@@ -2434,6 +2434,7 @@ button {
   color: var(--audio-btn-text);
   font-size: var(--font-sm);
   line-height: 1.4;
+  text-align: center;
   cursor: pointer;
 }
 
@@ -2495,4 +2496,92 @@ button {
 
 .quote-context-near {
   color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  .quote-page .site-header {
+    margin-bottom: 14px;
+  }
+
+  .quote-main {
+    width: 100%;
+    gap: 8px;
+  }
+
+  /* The card already shows this title; hiding it keeps the main button on screen. */
+  .quote-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .quote-action {
+    min-height: 56px;
+    padding: 4px 2px;
+  }
+
+  .quote-another {
+    min-height: 52px;
+  }
+}
+
+/* Wide screens: the controls move beside the card, so it can fill the window's height. */
+@media (min-width: 800px) {
+  .quote-page .page-shell {
+    padding-bottom: 32px;
+  }
+
+  .quote-main {
+    width: 100%;
+    display: grid;
+    /* 152px is the header above the card and the space below it. */
+    grid-template-columns: minmax(0, clamp(320px, calc((100vh - 152px) * 0.8), 680px)) 260px;
+    grid-template-rows: 1fr repeat(4, auto) 1fr;
+    justify-content: center;
+    gap: 0 48px;
+  }
+
+  .quote-main > * {
+    grid-column: 2;
+  }
+
+  .quote-card {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: start;
+  }
+
+  .quote-title {
+    grid-row: 2;
+    padding: 0 14px;
+    margin-bottom: 12px;
+    text-align: left;
+  }
+
+  .quote-actions {
+    grid-row: 3;
+    grid-template-columns: 1fr;
+    margin-bottom: 20px;
+  }
+
+  .quote-action {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    min-height: 52px;
+    padding: 6px 14px;
+    font-size: var(--font-md);
+  }
+
+  .quote-another {
+    grid-row: 4;
+  }
+
+  .quote-message {
+    grid-row: 5;
+    margin-top: 12px;
+  }
 }
