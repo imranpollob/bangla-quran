@@ -1,6 +1,3 @@
-/** Quotes are served in this many small files, each mixing ayahs from many surahs. */
-export const QUOTE_CHUNK_COUNT = 100;
-
 export interface Quote {
   suraId: number;
   ayah: number;
@@ -11,11 +8,6 @@ export interface QuoteTafsir {
   tafsir: string;
   previous?: string;
   next?: string;
-}
-
-/** Which file an ayah lives in, so a shared link can find it without an index. */
-export function quoteChunkOf(suraId: number, ayah: number): number {
-  return (suraId * 31 + ayah) % QUOTE_CHUNK_COUNT;
 }
 
 export function quoteKey(quote: Pick<Quote, 'suraId' | 'ayah'>): string {

@@ -13,7 +13,7 @@ import {
   quoteReference
 } from '@/lib/quote-card';
 import { QuoteDeck } from '@/lib/quote-deck';
-import { parseQuoteKey, quoteChunkOf, quoteKey, type Quote, type QuoteTafsir } from '@/lib/quotes';
+import { parseQuoteKey, quoteKey, type Quote, type QuoteTafsir } from '@/lib/quotes';
 
 const Icon = ({ children }: { children: ReactNode }) => (
   <svg
@@ -74,7 +74,6 @@ export default function QuotePage() {
       const shown = next;
       drawCard(ctx, shown, layout);
       deck.markSeen(shown);
-      deck.prefetch();
       setQuote(shown);
       setImage(null);
       const url = `/quotes?ayah=${quoteKey(shown)}`;
@@ -139,12 +138,10 @@ export default function QuotePage() {
     const request = requestRef.current;
     setMessage('');
     try {
-      const response = await fetch(
-        `/data/quote-tafsir/${quoteChunkOf(quote.suraId, quote.ayah)}`
-      );
+      const response = await fetch(`/data/quote-tafsir/${quoteKey(quote)}`);
       if (!response.ok) throw new Error(`Tafsir: ${response.status}`);
-      const entries = (await response.json()) as Record<string, QuoteTafsir>;
-      if (request === requestRef.current) setTafsir(entries[quoteKey(quote)] ?? { tafsir: '' });
+      const entry = (await response.json()) as QuoteTafsir;
+      if (request === requestRef.current) setTafsir(entry);
     } catch {
       if (request === requestRef.current) setMessage('তাফসির লোড করা যায়নি। আবার চেষ্টা করুন।');
     }
