@@ -7,7 +7,7 @@ export interface TranslationOption {
 
 /** Bangla translations a reader can switch between on a surah page. */
 export const translationOptions: TranslationOption[] = [
-  { id: 'default', label: 'প্রচলিত অনুবাদ' },
+  { id: 'default', label: 'ইসলামিক ফাউন্ডেশন বাংলাদেশ' },
   { id: 'munir', label: 'হাফেজ মুনির উদ্দীন আহমদ' }
 ];
 
