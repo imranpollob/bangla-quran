@@ -7,51 +7,51 @@
   "ayahs": [
     {
       "ayah_number": 1,
-      "bangla": "[intense, emphatic] আমি শপথ করছি এ পবিত্র নগরীর,"
+      "bangla": "[reverent, clear] আমি শপথ করছি এ পবিত্র নগরীর,"
     },
     {
       "ayah_number": 2,
-      "bangla": "[firm, clear] এ নগরীতে তুমি যুদ্ধের বাধ্যবাধকতা থেকে দায়মুক্ত।"
+      "bangla": "[reverent, clear] এ নগরীতে তুমি যুদ্ধের বাধ্যবাধকতা থেকে দায়মুক্ত।"
     },
     {
       "ayah_number": 3,
-      "bangla": "[intense, emphatic] আমি শপথ করছি আদি পিতা ও তার ওরস থেকে যাদের সে জন্ম দিয়েছে তাদের,"
+      "bangla": "[reverent, clear] আমি শপথ করছি আদি পিতা ও তার ওরস থেকে যাদের সে জন্ম দিয়েছে তাদের,"
     },
     {
       "ayah_number": 4,
-      "bangla": "[solemn, warning] আমি মানুষকে এক কঠোর পরিশ্রমের মাঝে পয়দা করেছি;"
+      "bangla": "[reverent, clear] আমি মানুষকে এক কঠোর পরিশ্রমের মাঝে পয়দা করেছি;"
     },
     {
       "ayah_number": 5,
-      "bangla": "[grave, questioning] এ মানুষটি কি একথা মনে করে, তার ওপর কারোই কোনো ক্ষমতা চলবে না?"
+      "bangla": "[reverent, clear] এ মানুষটি কি একথা মনে করে, তার ওপর কারোই কোনো ক্ষমতা চলবে না?"
     },
     {
       "ayah_number": 6,
-      "bangla": "[narrative, disapproving] সে বলে, আমি তো প্রচুর সম্পদ উড়িয়ে দিয়েছি;"
+      "bangla": "[narrative, calm] সে বলে, আমি তো প্রচুর সম্পদ উড়িয়ে দিয়েছি;"
     },
     {
       "ayah_number": 7,
-      "bangla": "[grave, questioning] সে কি ভেবেছে তার এসব কর্মকান্ড কেউ দেখেনি?"
+      "bangla": "[reverent, clear] সে কি ভেবেছে তার এসব কর্মকান্ড কেউ দেখেনি?"
     },
     {
       "ayah_number": 8,
-      "bangla": "[grave, questioning] আমি কি ভালোমন্দ দেখার জন্যে তাকে দুটো চোখ দেইনি?"
+      "bangla": "[reverent, clear] আমি কি ভালোমন্দ দেখার জন্যে তাকে দুটো চোখ দেইনি?"
     },
     {
       "ayah_number": 9,
-      "bangla": "[grave, questioning] আমি কি তাকে একটি জিহ্বা ও দুটো ঠোঁট দেইনি?"
+      "bangla": "[reverent, clear] আমি কি তাকে একটি জিহ্বা ও দুটো ঠোঁট দেইনি?"
     },
     {
       "ayah_number": 10,
-      "bangla": "[grave, questioning] আমি কি তাকে ন্যায় অন্যায়ের দুটো পথ বলে দেইনি?"
+      "bangla": "[reverent, clear] আমি কি তাকে ন্যায় অন্যায়ের দুটো পথ বলে দেইনি?"
     },
     {
       "ayah_number": 11,
-      "bangla": "[grave, disapproving] কিন্তু সে তো দুর্গম পথ পার হওয়ার হিম্মত দেখায়নি,"
+      "bangla": "[reverent, calm] কিন্তু সে তো দুর্গম পথ পার হওয়ার হিম্মত দেখায়নি,"
     },
     {
       "ayah_number": 12,
-      "bangla": "[questioning] তুমি কি জানো সে দুর্গম পথটি কি?"
+      "bangla": "[reverent, clear] তুমি কি জানো সে দুর্গম পথটি কি?"
     },
     {
       "ayah_number": 13,
@@ -79,11 +79,11 @@
     },
     {
       "ayah_number": 19,
-      "bangla": "[stern, firm] আর যারা আমার আয়াতসমূহকে অস্বীকার করেছে তারা হচ্ছে বাম দিকের ব্যর্থ লোক,"
+      "bangla": "[solemn, calm] আর যারা আমার আয়াতসমূহকে অস্বীকার করেছে তারা হচ্ছে বাম দিকের ব্যর্থ লোক,"
     },
     {
       "ayah_number": 20,
-      "bangla": "[solemn, warning] যেখানে তাদের ওপর ছেয়ে থাকবে আগুনের শিখা।"
+      "bangla": "[solemn, calm] যেখানে তাদের ওপর ছেয়ে থাকবে আগুনের শিখা।"
     }
   ]
 }
