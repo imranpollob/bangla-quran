@@ -2678,3 +2678,4 @@ Applied directly to the `NNN.json` files in this folder, to match the corrected 
 - `রেযেক` → `রিজিক`, including suffixed forms (`রেযেকের`, `রেযেকদাতা`): 93 places
 - `নামায` → `নামাজ`, including suffixed forms (`নামাযের`, `নামাযী`): 110 places
 - `আমলনামায়` is a different word and is unchanged
+- `হাযির` → `হাজির`: 112 places
